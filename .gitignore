@@ -1,0 +1,15 @@
+target/
+build/
+.gradle/
+node_modules/
+dist/
+.env
+*.db
+.idea/
+*.iml
+.vscode/
+__pycache__/
+.venv/
+.pytest_cache/
+*.tfstate*
+.terraform/

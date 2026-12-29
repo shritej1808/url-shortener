@@ -1,0 +1,28 @@
+spring:
+  application.name: url-shortener
+  datasource:
+    url: ${DB_URL:jdbc:h2:file:./data/shortener;AUTO_SERVER=TRUE}
+    username: ${DB_USER:sa}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate.ddl-auto: update
+    open-in-view: false
+  # Redis is optional: set CACHE_TYPE=redis and REDIS_HOST to share the redirect cache across instances
+  cache:
+    type: ${CACHE_TYPE:simple}
+    cache-names: links
+    redis.time-to-live: 10m
+  data.redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+  autoconfigure.exclude: ${AUTOCONFIG_EXCLUDE:org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration}
+shortener:
+  base-url: ${BASE_URL:http://localhost:8080}
+  code-length: 7
+  rate-limit:
+    create-per-minute: ${RATE_CREATE_PER_MIN:20}     # per client IP
+  blocked-domains: ${BLOCKED_DOMAINS:bit.ly,tinyurl.com}   # stop shortener chains used to hide phishing
+  trust-forwarded-for: ${TRUST_X_FORWARDED_FOR:false}     # true only behind your own proxy / load balancer
+management:
+  endpoints.web.exposure.include: health,info
+  health.redis.enabled: ${REDIS_HEALTH:false}

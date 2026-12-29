@@ -1,0 +1,37 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - run: mvn -B verify
+      - uses: actions/upload-artifact@v4
+        with: { name: jar, path: target/url-shortener-*.jar }
+      - run: docker build -t url-shortener .
+  e2e-redis:
+    needs: build
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    steps:
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: actions/download-artifact@v4
+        with: { name: jar }
+      - name: Redirects served through the Redis cache
+        env: { CACHE_TYPE: redis, REDIS_HOST: localhost, AUTOCONFIG_EXCLUDE: "", REDIS_HEALTH: "true" }
+        run: |
+          java -jar url-shortener-*.jar > app.log 2>&1 &
+          for i in $(seq 1 30); do curl -fs localhost:8080/actuator/health | grep -q UP && break; sleep 2; done
+          CODE=$(curl -fs -XPOST localhost:8080/api/links -H 'Content-Type: application/json' -d '{"url":"https://example.com/ci"}' | python3 -c 'import sys,json;print(json.load(sys.stdin)["code"])')
+          for i in 1 2 3; do test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/$CODE)" = 302; done
+          docker run --rm --network host redis:7-alpine redis-cli --scan --pattern 'links::*' | grep -q "$CODE" || { tail -50 app.log; exit 1; }
+          echo "cached in Redis: links::$CODE"

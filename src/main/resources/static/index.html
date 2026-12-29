@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Snip · URL shortener</title>
+  <link rel="stylesheet" href="bento.css" />
+  <style>.big{font-size:22px;padding:14px 18px;flex:1;min-width:240px}.short{font-size:26px;font-weight:800;word-break:break-all}
+  .bars{display:flex;align-items:flex-end;gap:3px;height:90px}.bars div{flex:1;background:#3b5bfd;border:1.5px solid #111;border-radius:4px;min-height:2px}
+  .kv div{display:flex;justify-content:space-between;border-bottom:1px solid rgba(0,0,0,.1);padding:3px 0}</style>
+</head>
+<body>
+<main class="page">
+  <header class="top"><div class="brand"><span class="logo"><i></i><i></i><i></i><i></i></span> Snip</div><span class="chip">no sign-up · private stats</span></header>
+  <h1>Long links in, <span class="accent">short links out.</span></h1>
+  <p class="sub">Every link gets a QR code and its own analytics. Only you can see the stats, using the private manage token saved in this browser.</p>
+  <form id="f" class="row">
+    <input class="big" name="url" placeholder="https://example.com/a/very/long/link" required />
+    <input name="alias" placeholder="custom alias (optional)" style="width:200px" />
+    <select name="expiresInDays"><option value="">never expires</option><option value="1">1 day</option><option value="7">7 days</option><option value="30">30 days</option></select>
+    <button class="pill dark">Shorten →</button>
+  </form>
+  <p id="err" class="err"></p>
+  <section class="bento" id="result" style="display:none;margin-top:18px">
+    <div class="tile lime wide"><span class="label">Your short link</span><span class="short" id="short"></span>
+      <div class="row"><button class="pill" id="copy">Copy</button><a class="pill" id="open" target="_blank" rel="noopener">Open</a></div></div>
+    <div class="tile white"><span class="label">QR code</span><img id="qr" alt="QR code" style="width:100%;max-width:160px" /></div>
+    <div class="tile yellow"><span class="label">Manage token</span><small id="token" style="word-break:break-all"></small><small>Saved in this browser. Keep a copy to see stats elsewhere.</small></div>
+  </section>
+  <section class="card"><h2>My links</h2><table><thead><tr><th>Short</th><th>Destination</th><th class="r">Clicks</th><th></th></tr></thead><tbody id="mine"></tbody></table></section>
+  <section class="card" id="stats" style="display:none">
+    <div class="row" style="justify-content:space-between"><h2 id="sTitle"></h2><span class="chip" id="sBots"></span></div>
+    <div class="bars" id="sDaily"></div><small>Last 30 days (humans only)</small>
+    <div class="bento" style="margin-top:14px">
+      <div class="tile blue"><span class="label">Devices</span><div class="kv" id="sDevices"></div></div>
+      <div class="tile lavender"><span class="label">Browsers</span><div class="kv" id="sBrowsers"></div></div>
+      <div class="tile yellow"><span class="label">Referrers</span><div class="kv" id="sRefs"></div></div>
+      <div class="tile lime"><span class="label">Countries</span><div class="kv" id="sCountries"></div></div>
+    </div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
