@@ -5,8 +5,10 @@
   <title>Snip · URL shortener</title>
   <link rel="stylesheet" href="bento.css" />
   <style>.big{font-size:22px;padding:14px 18px;flex:1;min-width:240px}.short{font-size:26px;font-weight:800;word-break:break-all}
-  .bars{display:flex;align-items:flex-end;gap:3px;height:90px}.bars div{flex:1;background:#3b5bfd;border:1.5px solid #111;border-radius:4px;min-height:2px}
+  .bars{display:flex;align-items:flex-end;gap:3px;height:90px}.bars div{flex:1;background:var(--accent);border:1px solid rgba(18,19,26,.14);border-radius:4px;min-height:2px}
   .kv div{display:flex;justify-content:space-between;border-bottom:1px solid rgba(0,0,0,.1);padding:3px 0}</style>
+  <meta name="theme-color" content="#7c3aed" />
+  <style>:root{--accent:#7c3aed}</style>
 </head>
 <body>
 <main class="page">
@@ -37,6 +39,7 @@
       <div class="tile lime"><span class="label">Countries</span><div class="kv" id="sCountries"></div></div>
     </div>
   </section>
+  <footer class="foot"><span>Snip · built by <a href="https://github.com/shritej1808">Shritej KV</a></span><a href="https://github.com/shritej1808/url-shortener" target="_blank" rel="noopener">Source on GitHub →</a></footer>
 </main>
 <script src="app.js"></script>
 </body>

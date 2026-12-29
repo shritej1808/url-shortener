@@ -8,7 +8,7 @@ $("f").onsubmit = async (e) => {
   e.preventDefault();
   const f = Object.fromEntries(new FormData(e.target));
   const body = { url: f.url, alias: f.alias || null, expiresInDays: f.expiresInDays ? Number(f.expiresInDays) : null };
-  const r = await fetch("/api/links", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const r = await fetch("api/links", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const d = await r.json();
   if (!r.ok) { $("err").textContent = d.error || r.status; return; }
   $("err").textContent = "";
@@ -16,7 +16,7 @@ $("f").onsubmit = async (e) => {
   $("result").style.display = "";
   $("short").textContent = d.shortUrl;
   $("open").href = d.shortUrl;
-  $("qr").src = `/api/links/${encodeURIComponent(d.code)}/qr.png`;
+  $("qr").src = `api/links/${encodeURIComponent(d.code)}/qr.png`;
   $("token").textContent = d.manageToken;
   e.target.reset();
   renderMine();
@@ -26,7 +26,7 @@ $("copy").onclick = () => navigator.clipboard.writeText($("short").textContent).
 async function renderMine() {
   const list = mine();
   const rows = await Promise.all(list.map(async (l) => {
-    const r = await fetch(`/api/links/${encodeURIComponent(l.code)}/stats`, { headers: { "X-Manage-Token": l.token } });
+    const r = await fetch(`api/links/${encodeURIComponent(l.code)}/stats`, { headers: { "X-Manage-Token": l.token } });
     return { ...l, stats: r.ok ? await r.json() : null };
   }));
   $("mine").innerHTML = rows.map((l) => `<tr><td><a href="${esc(l.shortUrl)}" target="_blank" rel="noopener">${esc(l.code)}</a></td>
@@ -37,7 +37,7 @@ async function renderMine() {
 
 window.show = async (code) => {
   const l = mine().find((x) => x.code === code);
-  const s = await (await fetch(`/api/links/${encodeURIComponent(code)}/stats`, { headers: { "X-Manage-Token": l.token } })).json();
+  const s = await (await fetch(`api/links/${encodeURIComponent(code)}/stats`, { headers: { "X-Manage-Token": l.token } })).json();
   $("stats").style.display = "";
   $("sTitle").textContent = `/${s.code} · ${s.humanClicks30d} clicks in 30 days`;
   $("sBots").textContent = `${s.botClicks30d} bot/preview hits excluded`;
@@ -52,7 +52,7 @@ window.show = async (code) => {
 window.del = async (code) => {
   const l = mine().find((x) => x.code === code);
   if (!confirm(`Delete /${code}? The short link will stop working.`)) return;
-  await fetch(`/api/links/${encodeURIComponent(code)}`, { method: "DELETE", headers: { "X-Manage-Token": l.token } });
+  await fetch(`api/links/${encodeURIComponent(code)}`, { method: "DELETE", headers: { "X-Manage-Token": l.token } });
   save(mine().filter((x) => x.code !== code));
   renderMine();
 };
